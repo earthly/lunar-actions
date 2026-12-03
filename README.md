@@ -46,4 +46,4 @@ Kept as an alias for `sync-config` so existing pinned references keep working. N
 
 ## Versioning
 
-Pin to `@main` for the latest, or to a release tag if you want a stable reference.
+Pin to `@main` for the latest, or to a commit SHA if you want a stable reference. The repo has no release tags.
