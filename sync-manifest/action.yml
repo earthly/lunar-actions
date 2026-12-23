@@ -60,10 +60,11 @@ runs:
     - name: Download Lunar binary
       env:
         FORCE_COLOR: 1
+        INPUT_LUNAR_VERSION: ${{ inputs.lunar-version }}
       run: |
-        curl -L https://github.com/earthly/lunar-dist/releases/download/${{ inputs.lunar-version }}/lunar-linux-amd64 -o /usr/local/bin/lunar
+        curl -L "https://github.com/earthly/lunar-dist/releases/download/$INPUT_LUNAR_VERSION/lunar-linux-amd64" -o /usr/local/bin/lunar
         chmod +x /usr/local/bin/lunar
-        echo "Lunar ${{ inputs.lunar-version }} installed"
+        echo "Lunar $INPUT_LUNAR_VERSION installed"
       shell: bash
 
     - name: Pull manifest
@@ -74,17 +75,22 @@ runs:
         LUNAR_HUB_GRPC_PORT: ${{ inputs.hub-grpc-port }}
         LUNAR_HUB_HTTP_PORT: ${{ inputs.hub-http-port }}
         LUNAR_LOG_LEVEL: ${{ inputs.log-level }}
+        INPUT_MANIFEST_URL: ${{ inputs.manifest-url }}
+        INPUT_RERUN_CODE_COLLECTORS: ${{ inputs.rerun-code-collectors }}
+        INPUT_INCLUDE_PR_COMMITS: ${{ inputs.include-pr-commits }}
+        INPUT_PR_MAX_AGE_DAYS: ${{ inputs.pr-max-age-days }}
+        INPUT_RERUN_CATALOGERS: ${{ inputs.rerun-catalogers }}
       run: |
         ARGS=()
-        if [ "${{ inputs.rerun-code-collectors }}" = "true" ]; then
+        if [ "$INPUT_RERUN_CODE_COLLECTORS" = "true" ]; then
           ARGS+=("--rerun-code-collectors")
-          if [ "${{ inputs.include-pr-commits }}" = "true" ]; then
+          if [ "$INPUT_INCLUDE_PR_COMMITS" = "true" ]; then
             ARGS+=("--include-pr-commits")
           fi
-          ARGS+=("--pr-max-age-days" "${{ inputs.pr-max-age-days }}")
+          ARGS+=("--pr-max-age-days" "$INPUT_PR_MAX_AGE_DAYS")
         fi
-        if [ "${{ inputs.rerun-catalogers }}" = "true" ]; then
+        if [ "$INPUT_RERUN_CATALOGERS" = "true" ]; then
           ARGS+=("--rerun-catalogers")
         fi
-        lunar hub pull "${ARGS[@]}" "${{ inputs.manifest-url }}"
+        lunar hub pull "${ARGS[@]}" "$INPUT_MANIFEST_URL"
       shell: bash

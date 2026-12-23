@@ -24,7 +24,7 @@ Composite GitHub Actions for Lunar, used as `earthly/lunar-actions/<action>@main
 
 ## Ask first / never
 
-- In `run:` blocks, read inputs from the step's `env:` as `"$VAR"`, not `${{ inputs.* }}` ([GitHub: use an intermediate environment variable](https://docs.github.com/en/actions/reference/security/secure-use#use-an-intermediate-environment-variable)); add flags to the `ARGS` array. Existing steps still interpolate `${{ inputs.* }}`; don't copy them.
+- In `run:` blocks, read inputs from the step's `env:` as `"$VAR"`, not `${{ inputs.* }}` ([GitHub: use an intermediate environment variable](https://docs.github.com/en/actions/reference/security/secure-use#use-an-intermediate-environment-variable)); add flags to the `ARGS` array.
 - `sync-manifest/` is a separate copy, not a wrapper, and still has users (pantalasa/lunar). Ask before changing it; by default change `sync-config/` only.
 - Ask before renaming or removing an input or changing its default or the action's default behaviour; consumers pin `@main` or a SHA.
 - Never put a real token in a workflow file. Use a repository secret ([GitHub: use secrets](https://docs.github.com/en/actions/reference/security/secure-use#use-secrets-for-sensitive-information)).

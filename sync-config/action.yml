@@ -59,12 +59,23 @@ runs:
   using: "composite"
   steps:
     - name: Download Lunar binary
+      id: install
       env:
         FORCE_COLOR: 1
+        INPUT_LUNAR_VERSION: ${{ inputs.lunar-version }}
+        INPUT_LUNAR_BINARY_PATH: ${{ inputs.lunar-binary-path }}
       run: |
-        curl -L https://github.com/earthly/lunar-dist/releases/download/${{ inputs.lunar-version }}/lunar-linux-amd64 -o "${{ inputs.lunar-binary-path }}"
-        chmod +x "${{ inputs.lunar-binary-path }}"
-        echo "Lunar ${{ inputs.lunar-version }} installed at ${{ inputs.lunar-binary-path }}"
+        # Expand $NAME and ${NAME} in the path, as in $HOME/bin/lunar, but never run a command.
+        bin='' rest=$INPUT_LUNAR_BINARY_PATH
+        while [[ $rest =~ ^([^$]*)\$(([A-Za-z_][A-Za-z0-9_]*)|\{([A-Za-z_][A-Za-z0-9_]*)\})(.*)$ ]]; do
+          name=${BASH_REMATCH[3]}${BASH_REMATCH[4]}
+          bin+=${BASH_REMATCH[1]}${!name} rest=${BASH_REMATCH[5]}
+        done
+        bin+=$rest
+        curl -L "https://github.com/earthly/lunar-dist/releases/download/$INPUT_LUNAR_VERSION/lunar-linux-amd64" -o "$bin"
+        chmod +x "$bin"
+        echo "Lunar $INPUT_LUNAR_VERSION installed at $bin"
+        echo "path=$bin" >> "$GITHUB_OUTPUT"
       shell: bash
 
     - name: Pull config
@@ -75,17 +86,23 @@ runs:
         LUNAR_HUB_GRPC_PORT: ${{ inputs.hub-grpc-port }}
         LUNAR_HUB_HTTP_PORT: ${{ inputs.hub-http-port }}
         LUNAR_LOG_LEVEL: ${{ inputs.log-level }}
+        CLI_PATH: ${{ steps.install.outputs.path }}
+        INPUT_MANIFEST_URL: ${{ inputs.manifest-url }}
+        INPUT_RERUN_CODE_COLLECTORS: ${{ inputs.rerun-code-collectors }}
+        INPUT_INCLUDE_PR_COMMITS: ${{ inputs.include-pr-commits }}
+        INPUT_PR_MAX_AGE_DAYS: ${{ inputs.pr-max-age-days }}
+        INPUT_RERUN_CATALOGERS: ${{ inputs.rerun-catalogers }}
       run: |
         ARGS=()
-        if [ "${{ inputs.rerun-code-collectors }}" = "true" ]; then
+        if [ "$INPUT_RERUN_CODE_COLLECTORS" = "true" ]; then
           ARGS+=("--rerun-code-collectors")
-          if [ "${{ inputs.include-pr-commits }}" = "true" ]; then
+          if [ "$INPUT_INCLUDE_PR_COMMITS" = "true" ]; then
             ARGS+=("--include-pr-commits")
           fi
-          ARGS+=("--pr-max-age-days" "${{ inputs.pr-max-age-days }}")
+          ARGS+=("--pr-max-age-days" "$INPUT_PR_MAX_AGE_DAYS")
         fi
-        if [ "${{ inputs.rerun-catalogers }}" = "true" ]; then
+        if [ "$INPUT_RERUN_CATALOGERS" = "true" ]; then
           ARGS+=("--rerun-catalogers")
         fi
-        "${{ inputs.lunar-binary-path }}" hub pull "${ARGS[@]}" "${{ inputs.manifest-url }}"
+        "$CLI_PATH" hub pull "${ARGS[@]}" "$INPUT_MANIFEST_URL"
       shell: bash
