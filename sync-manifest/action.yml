@@ -62,6 +62,11 @@ runs:
         FORCE_COLOR: 1
         INPUT_LUNAR_VERSION: ${{ inputs.lunar-version }}
       run: |
+        # Only a plain tag: with ../ in it, the URL below could reach another repository.
+        if [[ ! $INPUT_LUNAR_VERSION =~ ^[A-Za-z0-9._-]+$ ]]; then
+          echo "::error title=Invalid lunar-version::Use a release tag such as v1.1.2, from https://github.com/earthly/lunar-dist/tags"
+          exit 1
+        fi
         curl -L "https://github.com/earthly/lunar-dist/releases/download/$INPUT_LUNAR_VERSION/lunar-linux-amd64" -o /usr/local/bin/lunar
         chmod +x /usr/local/bin/lunar
         echo "Lunar $INPUT_LUNAR_VERSION installed"

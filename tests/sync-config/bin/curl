@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Serve the test CLI in place of the release asset.
 set -euo pipefail
+printf '%s\n' "$*" >> "$RUNNER_TEMP/curl-calls"
 args=()
 found=false
 for arg in "$@"; do
