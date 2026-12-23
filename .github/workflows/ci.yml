@@ -28,13 +28,46 @@ jobs:
           lunar-binary-path: ${{ runner.temp }}/lunar
       - name: Verify the action invoked the CLI
         run: test -f "$RUNNER_TEMP/sync-config-passed"
-      - name: Exercise sync-config with a variable in the binary path
+      - name: Exercise sync-config with variables in the binary path
         uses: ./sync-config
+        env:
+          # Names the action's own script could use too.
+          bin: ${{ runner.temp }}
+          name: lunar
+          rest: ${{ runner.os }}
+          # A runner can turn this on. Then using an unset variable is an error.
+          SHELLOPTS: nounset
         with:
           manifest-url: github://example/config/lunar-config.test.yml@main
           hub-token: test-token
           hub-host: hub.example.invalid
           lunar-version: v1.1.2
-          lunar-binary-path: $RUNNER_TEMP/${RUNNER_OS}-$(touch injected)
+          lunar-binary-path: $bin/${name}-$rest-$(touch injected)
       - name: Verify the action expanded the variables and ran no command
-        run: test -x "$RUNNER_TEMP/$RUNNER_OS-\$(touch injected)" && test ! -e injected
+        run: test -x "$RUNNER_TEMP/lunar-$RUNNER_OS-\$(touch injected)" && test ! -e injected
+      - name: Try sync-config with a version that leaves lunar-dist (must fail)
+        id: sync-config-bad-version
+        continue-on-error: true
+        uses: ./sync-config
+        with:
+          manifest-url: github://example/config/lunar-config.test.yml@main
+          hub-token: test-token
+          hub-host: hub.example.invalid
+          lunar-version: ../../../../example/other/releases/download/v1.1.2
+          lunar-binary-path: ${{ runner.temp }}/lunar-from-elsewhere
+      - name: Try sync-manifest with the same version (must fail)
+        id: sync-manifest-bad-version
+        continue-on-error: true
+        uses: ./sync-manifest
+        with:
+          manifest-url: github://example/config/lunar-config.test.yml@main
+          hub-token: test-token
+          hub-host: hub.example.invalid
+          lunar-version: ../../../../example/other/releases/download/v1.1.2
+      - name: Verify both actions refused it before downloading anything
+        env:
+          OUTCOMES: ${{ steps.sync-config-bad-version.outcome }} ${{ steps.sync-manifest-bad-version.outcome }}
+        run: |
+          test "$OUTCOMES" = "failure failure"
+          test -s "$RUNNER_TEMP/curl-calls"
+          ! grep -F ../ "$RUNNER_TEMP/curl-calls"
