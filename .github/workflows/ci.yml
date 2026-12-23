@@ -35,6 +35,6 @@ jobs:
           hub-token: test-token
           hub-host: hub.example.invalid
           lunar-version: v1.1.2
-          lunar-binary-path: $RUNNER_TEMP/lunar-from-variable
-      - name: Verify the action expanded the variable
-        run: test -x "$RUNNER_TEMP/lunar-from-variable"
+          lunar-binary-path: $RUNNER_TEMP/${RUNNER_OS}-$(touch injected)
+      - name: Verify the action expanded the variables and ran no command
+        run: test -x "$RUNNER_TEMP/$RUNNER_OS-\$(touch injected)" && test ! -e injected
