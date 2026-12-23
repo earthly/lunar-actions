@@ -28,3 +28,13 @@ jobs:
           lunar-binary-path: ${{ runner.temp }}/lunar
       - name: Verify the action invoked the CLI
         run: test -f "$RUNNER_TEMP/sync-config-passed"
+      - name: Exercise sync-config with a variable in the binary path
+        uses: ./sync-config
+        with:
+          manifest-url: github://example/config/lunar-config.test.yml@main
+          hub-token: test-token
+          hub-host: hub.example.invalid
+          lunar-version: v1.1.2
+          lunar-binary-path: $RUNNER_TEMP/${RUNNER_OS}-$(touch injected)
+      - name: Verify the action expanded the variables and ran no command
+        run: test -x "$RUNNER_TEMP/$RUNNER_OS-\$(touch injected)" && test ! -e injected
