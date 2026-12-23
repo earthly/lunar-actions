@@ -35,6 +35,8 @@ jobs:
           bin: ${{ runner.temp }}
           name: lunar
           rest: ${{ runner.os }}
+          # A runner can turn this on. Then using an unset variable is an error.
+          SHELLOPTS: nounset
         with:
           manifest-url: github://example/config/lunar-config.test.yml@main
           hub-token: test-token

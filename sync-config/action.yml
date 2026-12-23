@@ -73,7 +73,7 @@ runs:
         # Expand $NAME and ${NAME} in the path, as in $HOME/bin/lunar, but never run a command.
         # $1 is what's left to expand, $2 the result and $3 a name. A named variable here
         # would hide the caller's own, as in $bin/lunar.
-        set -- "$INPUT_LUNAR_BINARY_PATH"
+        set -- "$INPUT_LUNAR_BINARY_PATH" ""
         while [[ $1 =~ ^([^$]*)\$(([A-Za-z_][A-Za-z0-9_]*)|\{([A-Za-z_][A-Za-z0-9_]*)\})(.*)$ ]]; do
           set -- "${BASH_REMATCH[5]}" "$2${BASH_REMATCH[1]}" "${BASH_REMATCH[3]}${BASH_REMATCH[4]}"
           set -- "$1" "$2${!3}"
