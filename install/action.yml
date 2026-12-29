@@ -5,7 +5,7 @@ inputs:
   version:
     description: >
       Lunar CLI version to install, as a tag from https://github.com/earthly/lunar-dist/tags
-      (e.g. v3.20.0). Pinned on purpose: there is no floating default.
+      (e.g. v7.0.0). Pinned on purpose: there is no floating default.
     required: true
   hub-host:
     description: Lunar Hub hostname. Exported as LUNAR_HUB_HOST when export-env is true.

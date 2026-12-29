@@ -7,11 +7,11 @@ Reusable GitHub Actions for [Lunar](https://docs.earthly.dev/) — Earthly's CI 
 | Action | Purpose |
 | --- | --- |
 | [`install`](#install) | Install a pinned Lunar CLI on the runner and export Hub settings for later steps |
-| [`record-release`](#record-release) | Record that a commit was released, so Lunar shows it as a release |
+| [`record-release`](#record-release) | Record a release in the released commit's Component JSON |
 | [`sync-config`](#sync-config) | Tell Lunar Hub to pull the latest config from your config repo |
 | `sync-manifest` | Deprecated alias of `sync-config` |
 
-For attaching the Lunar agent to a CI job (formerly `lunar-actions/attach`), use [`earthly/lunar-ci-action`](https://github.com/earthly/lunar-ci-action) — properly versioned, node20-based, and the action documented in the [`agent-managed`](https://docs-lunar.earthly.dev/install/agent-managed/) install guide.
+For attaching the Lunar CI/CD Tracer to a CI job (formerly `lunar-actions/attach` and `earthly/lunar-ci-action`), use [`earthly/lunar-ci-tracer`](https://github.com/earthly/lunar-ci-tracer) — properly versioned, node20-based, and the action documented in the [GitHub Actions (Managed)](https://docs-lunar.earthly.dev/install/ci-tracer/github-actions-managed) install guide.
 
 ### `install`
 
@@ -20,7 +20,7 @@ Downloads the Lunar CLI for the runner's OS and architecture from [lunar-dist](h
 ```yaml
 - uses: earthly/lunar-actions/install@main
   with:
-    version: v3.20.0
+    version: v7.0.0
     hub-host: hub.example.com
     hub-token: ${{ secrets.LUNAR_HUB_TOKEN }}
 - run: lunar version
@@ -30,7 +30,7 @@ Downloads the Lunar CLI for the runner's OS and architecture from [lunar-dist](h
 
 | Name | Required | Default | Description |
 | --- | --- | --- | --- |
-| `version` | yes | — | CLI version, as a [lunar-dist tag](https://github.com/earthly/lunar-dist/tags), e.g. `v3.20.0`. Pinned on purpose: there is no floating default. |
+| `version` | yes | — | CLI version, as a [lunar-dist tag](https://github.com/earthly/lunar-dist/tags), e.g. `v7.0.0`. Pinned on purpose: there is no floating default. |
 | `hub-host` | no | `""` | Lunar Hub hostname, exported as `LUNAR_HUB_HOST` |
 | `hub-token` | no | `""` | Lunar Hub API token, masked and exported as `LUNAR_HUB_TOKEN` |
 | `hub-grpc-port` | no | `443` | Exported as `LUNAR_HUB_GRPC_PORT` together with `hub-host` |
@@ -53,7 +53,7 @@ Supported runners are Linux x64, Linux arm64 and macOS arm64 — the binaries lu
 
 ### `record-release`
 
-Records a release against the released commit with `lunar collect`. That commit's Component JSON gains a `.release` object, which is how a release shows up in Lunar as a release rather than as one more commit. Needs the CLI on `PATH` (run `install` first) and Hub settings, either exported by `install` or passed here. No `lunar-config.yml` is needed.
+Records a release against the released commit with `lunar collect`. That commit's Component JSON gains a `.release` object, which your policies and [UI panels](https://docs-lunar.earthly.dev/configuration/lunar-config/uipanels) can read. Needs the CLI on `PATH` (run `install` first) and Hub settings, either exported by `install` or passed here. No `lunar-config.yml` is needed.
 
 ```yaml
 on:
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: earthly/lunar-actions/install@main
         with:
-          version: v3.20.0
+          version: v7.0.0
           hub-host: hub.example.com
           hub-token: ${{ secrets.LUNAR_HUB_TOKEN }}
 
@@ -96,7 +96,7 @@ On a tag push that is all it takes: `component` defaults to the repository, `tag
 }
 ```
 
-`tag`, `sha`, `timestamp`, `author` and `workflow_run` are always written; `version` and `image` only when given. A commit counts as released when `.release.tag` is set. Set `artifact` to write under `.release.<artifact>` instead, for commits that ship several independently versioned artifacts.
+`tag`, `sha`, `timestamp`, `author` and `workflow_run` are always written; `version` and `image` only when given. To find released commits in a policy or query, check for `.release.tag`. Set `artifact` to write under `.release.<artifact>` instead, for commits that ship several independently versioned artifacts.
 
 #### Inputs
 
@@ -122,7 +122,9 @@ On a tag push that is all it takes: `component` defaults to the repository, `tag
 | `sha` | The full commit SHA the release was recorded against |
 | `path` | `.release` or `.release.<artifact>` |
 
-The component must already be cataloged in Lunar; the Hub does not create components from this call. The write lands immediately and re-runs are idempotent (the same keys are overwritten); the release renders in the dashboards once that commit has policy results. Verify with `lunar component get-json <component> --git-sha <sha>`.
+The component must already be cataloged in Lunar; the Hub does not create components from this call. The write lands immediately and re-evaluates that commit's policies. A re-run overwrites the same keys. Verify with `lunar component get-json <component> --git-sha <sha>`.
+
+The release history in Lunar's dashboards doesn't read `.release` yet: its **Deployed** column reads `.deployment.attempts`.
 
 ### `sync-config`
 
@@ -164,4 +166,4 @@ Kept as an alias for `sync-config` so existing pinned references keep working. N
 
 ## Versioning
 
-Pin to `@main` for the latest, or to a release tag if you want a stable reference.
+Pin to `@main` for the latest, or to a commit SHA if you want a stable reference. The repo has no release tags.

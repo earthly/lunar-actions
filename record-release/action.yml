@@ -1,5 +1,5 @@
 name: Record Lunar release
-description: Record that a commit was released, so Lunar shows it as a release rather than as one more commit
+description: Record a release in the released commit's Component JSON
 author: Earthly Technologies
 inputs:
   component:

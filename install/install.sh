@@ -10,10 +10,10 @@ fail() { echo "::error::$*" >&2; exit 1; }
 : "${GITHUB_ENV:=/dev/null}"
 base_url="${INPUT_DOWNLOAD_BASE_URL:-https://github.com/earthly/lunar-dist/releases/download}"
 
-[ -n "${INPUT_VERSION:-}" ] || fail "version is required (a lunar-dist tag such as v3.20.0)"
+[ -n "${INPUT_VERSION:-}" ] || fail "version is required (a lunar-dist tag such as v7.0.0)"
 ver="${INPUT_VERSION#v}"
 [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]] \
-  || fail "version '$INPUT_VERSION' is not a release tag like v3.20.0 (see https://github.com/earthly/lunar-dist/tags)"
+  || fail "version '$INPUT_VERSION' is not a release tag like v7.0.0 (see https://github.com/earthly/lunar-dist/tags)"
 tag="v$ver"
 
 os="${RUNNER_OS:-}"
@@ -40,7 +40,7 @@ fi
 mkdir -p "$dir"
 bin="$dir/lunar"
 
-# First word of `lunar version` is the bare version ("3.20.0 (<commit>)").
+# First word of `lunar version` is the bare version ("7.0.0 (<commit>)").
 reported_version() { "$1" version 2>/dev/null | awk '{print $1}' || true; }
 
 sha256_of() {
